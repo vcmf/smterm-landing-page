@@ -1,11 +1,11 @@
-import { Landing } from "@/components/minmux/landing"
+import { SolarLanding } from "@/components/solar/solar-landing"
 import { StructuredData } from "@/components/minmux/structured-data"
 
 export default function Page() {
   return (
     <>
       <StructuredData />
-      <Landing />
+      <SolarLanding />
     </>
   )
 }

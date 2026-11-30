@@ -1,0 +1,304 @@
+/* The home page: a slide deck over the solar system (minmux = the sun, each slide a planet).
+   Warm paper, walnut ink, Geist Mono throughout. Scoped to .ss so the changelog page keeps
+   globals.css. The deck is its own fixed scroller, so body styles don't reach it. */
+.ss {
+  --ss-paper: #f2ebdf;
+  --ss-ink: #2b2016;
+  --ss-dim: #6f5d4b;
+  --ss-faint: #a8977f;
+  --ss-line2: rgba(74, 52, 30, 0.3);
+  --ss-walnut: #6b4a2b;
+  --ss-ochre: #b5853a;
+  --ss-green: #3e8a55;
+  --ss-amber: #d08c1c;
+  --ss-red: #b5473a;
+  position: fixed;
+  inset: 0;
+  background: var(--ss-paper);
+  color: var(--ss-ink);
+  font:
+    15px/1.65 "Geist Mono",
+    ui-monospace,
+    Menlo,
+    monospace;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+.ss *,
+.ss *::before,
+.ss *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ss a {
+  color: inherit;
+  text-decoration: none;
+}
+.ss-sys {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.ss-sys text {
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+  fill: var(--ss-ink);
+}
+.ss-sys .ss-nav {
+  cursor: pointer;
+}
+.ss-deck {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  /* clicks fall through to the planets except on the text itself */
+  pointer-events: none;
+}
+.ss-deck::-webkit-scrollbar {
+  display: none;
+}
+.ss-slide {
+  height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(72px, 9vh) max(8vw, 16px) max(28px, 4vh);
+}
+.ss-tx {
+  pointer-events: auto;
+  width: min(900px, 58vw);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ss-k {
+  color: var(--ss-dim);
+  font-size: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.ss-k i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ss-walnut);
+}
+.ss h1,
+.ss h2 {
+  text-wrap: balance;
+  margin: min(14px, 1.4vh) 0 0;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+.ss h1 {
+  font-size: clamp(32px, min(6vw, 9vh), 88px);
+}
+.ss h2 {
+  font-size: clamp(26px, min(4.2vw, 6.6vh), 64px);
+}
+.ss-ag {
+  color: var(--ss-walnut);
+}
+.ss-tx p {
+  text-wrap: pretty;
+  margin: min(20px, 2vh) 0 0;
+  color: var(--ss-dim);
+  max-width: 700px;
+  font-size: clamp(14px, min(1.2vw, 2.1vh), 18px);
+}
+.ss-cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  width: min(640px, 100%);
+  text-align: left;
+  font-size: 14px;
+  background: var(--ss-ink);
+  color: var(--ss-paper);
+  border-radius: 10px;
+  padding: 10px 10px 10px 14px;
+}
+.ss-cmd code {
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.ss-cmd b {
+  color: var(--ss-ochre);
+  font-weight: 500;
+}
+.ss-cmd button {
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  background: #4a3826;
+  color: var(--ss-paper);
+  font:
+    500 12px "Geist Mono",
+    ui-monospace,
+    monospace;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.ss-cmd button:hover {
+  background: #5c4630;
+}
+.ss-meta {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ss-faint);
+  overflow-wrap: anywhere;
+}
+.ss-shot {
+  margin-top: min(28px, 3vh);
+  width: min(700px, 100%, calc(46vh * 1.9));
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ss-line2);
+  background: #0b0b0d;
+  box-shadow: 0 14px 34px rgba(43, 32, 22, 0.16);
+}
+.ss-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8.4;
+  object-fit: cover;
+  object-position: left top;
+}
+.ss-vid {
+  margin-top: min(28px, 3vh);
+  width: min(900px, 58vw, calc(64vh * 1.8));
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0b0d;
+  border: 1px solid var(--ss-line2);
+  box-shadow: 0 24px 60px rgba(43, 32, 22, 0.25);
+}
+.ss-vid video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1560 / 864;
+}
+.ss-prin {
+  text-align: left;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 26px;
+  margin-top: 34px;
+  font-size: 14px;
+  color: var(--ss-dim);
+  max-width: 820px;
+}
+.ss-prin b {
+  display: block;
+  color: var(--ss-ink);
+  font-weight: 600;
+}
+.ss-foot {
+  justify-content: center;
+  margin-top: 28px;
+  font-size: 12.5px;
+  color: var(--ss-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.ss-foot a:hover {
+  color: var(--ss-ink);
+}
+.ss-nav-bar {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px max(8vw, 16px);
+  pointer-events: none;
+}
+.ss-nav-bar > * {
+  pointer-events: auto;
+}
+.ss-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.ss-links {
+  display: flex;
+  gap: 20px;
+  font-size: 13.5px;
+  color: var(--ss-dim);
+}
+.ss-links a:hover {
+  color: var(--ss-ink);
+}
+.ss-star {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--ss-line2);
+  border-radius: 9px;
+  padding: 5px 13px 5px 9px;
+  background: var(--ss-paper);
+}
+.ss-star:hover {
+  background: #fff8ee;
+}
+.ss-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  font-size: 12px;
+  color: var(--ss-faint);
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.ss a:focus-visible,
+.ss button:focus-visible {
+  outline: 2px solid var(--ss-walnut);
+  outline-offset: 2px;
+}
+@media (max-width: 1200px) {
+  .ss-prin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .ss-slide {
+    align-items: flex-end;
+    padding: 0 18px max(26px, env(safe-area-inset-bottom, 0px));
+  }
+  .ss-tx {
+    width: 100%;
+  }
+  .ss-shot,
+  .ss-links,
+  .ss-hint {
+    display: none;
+  }
+  .ss-vid {
+    width: 100%;
+  }
+}

@@ -1,4 +1,4 @@
-import { FAQ, GITHUB, MAKER, SITE_URL, TEAM } from "./data"
+import { GITHUB, MAKER, SITE_URL, TEAM } from "./data"
 
 /** schema.org JSON-LD for search and AI answer engines. Built from the same data the page
  *  renders (FAQ, links), so the markup never claims what the visible page doesn't say. */
@@ -51,15 +51,6 @@ const GRAPH = {
       "@id": `${SITE_URL}/#maker`,
       name: MAKER.name,
       url: MAKER.url,
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      mainEntity: FAQ.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
     },
   ],
 }

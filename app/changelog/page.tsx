@@ -53,7 +53,7 @@ export default async function ChangelogPage() {
         {/* the landing's tabs, with this page's tab active and the others as links */}
         <div className="mm-tabs mm-only-stage">
           {TABS.map((t) => {
-            const href = t.href ?? "/"
+            const href = t.href
             return href === "/changelog" ? (
               <div key={t.name} className="mm-tab" data-active="true" aria-current="page">
                 <span className="mm-dot" data-s="running" />

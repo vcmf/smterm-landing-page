@@ -44,8 +44,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // light is the default palette (tokens.css --bg)
-  themeColor: "#fafafa",
+  // the home page's paper (components/solar/solar.css)
+  themeColor: "#f2ebdf",
 }
 
 /** Applies a saved dark choice before first paint, so a dark visitor never sees a light flash. */
