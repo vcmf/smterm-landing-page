@@ -29,42 +29,37 @@ Other scripts: `npm run lint`, `npm run format` (Prettier), `npm run format:chec
 
 ## Structure
 
-The page is a scripted minmux window. On desktop it is a sticky 100vh stage: each scroll step
-(snap) plays the next "turn", and the sessions sidebar is the table of contents. The story is
-the tagline in four verbs (welcome → run → watch → read → ship → faq → install); watch and
-read play a second beat on their own a few seconds in. On phones
-(or short windows) the turns stack as plain sections with a tmux-style strip at the bottom.
+The home page is a slide deck over a small solar system: minmux is the sun and each slide is a
+planet one orbit farther out (demo, notifications, agents panel, changes & diffs, fleet & PRs,
+phone remote, install). Scrolling, the arrow, Page and space keys, or a click on a planet move the
+camera to the next planet, which stays in the middle of the space right of the content. On
+phones the system sits top right and the text at the bottom; on short or landscape screens the
+slides grow to fit and snapping turns off.
 
 ```
 app/
   layout.tsx          metadata (title, description, Open Graph)
-  page.tsx            renders <Landing />
-  tokens.css          palettes (the app's themes.ts values) + semantic tokens components use
-  globals.css         layout, components, motion; semantic tokens only, no literal colours
+  page.tsx            renders <SolarLanding />
+  changelog/          /changelog, built from minmux's CHANGELOG.md
+  globals.css         base styles and the changelog page (with tokens.css)
   _fonts.css          bundled @font-face rules for Geist Mono + JetBrains Mono
+components/solar/
+  solar-landing.tsx   the deck: slides, keys, typed agent name, demo video, planet clicks
+  system.ts           the solar system: plain SVG and one requestAnimationFrame loop, no React
+  solar.css           the deck's styles, scoped to .ss
 components/minmux/
-  data.ts             chapters (= sidebar sessions) and per-turn demo state
-  turns.tsx           the turns (narration + scripted panes), SVG wordmark, Changes/Files panels
-  agents-panel.tsx    the Agents panel (search, filters, grouped sessions, past sessions)
-  pull-requests.tsx   the pull requests dialog (ship turn)
-  agent-rotator.tsx   the hero's typed agent (claude → codex → opencode)
-  landing.tsx         client shell: scroll → turn, ⌘K palette, light/dark toggle, panels
-  copy-button.tsx     copy-to-clipboard for install commands
-  icons.tsx           Phosphor icons (@phosphor-icons/react, as in the app) + the Claude mark
+  data.ts             links, credits and the install lines
+  structured-data.tsx schema.org JSON-LD
+  changelog.ts        CHANGELOG.md loader and parser
 public/
   fonts/              Geist Mono, JetBrains Mono (woff2)
-  media/              icon, logo, screenshots (Open Graph image)
+  media/              icon, Open Graph image, the demo loop (mp4, webm, poster), feature screens
 ```
 
-Theming works like the app: `data-palette` on `<html>` is theme family × appearance
-(`minimal-light` by default, `minimal-dark` from the toggle). Components read semantic tokens
-(`--surface`, `--status-waiting`, `--code-keyword`, …) from `tokens.css`, never palette keys.
-
-To change a turn's copy or script, edit `turns.tsx`; to change what the sidebar, tabs and
-agents panel show at each turn, edit `data.ts`. Chapters are referenced by id (`turnOf("read")`),
-never by number, so adding or reordering one is a single edit to `CHAPTER_IDS`. All headline and paragraph copy is real HTML
-(h1/h2/p) and every turn is in the static export, so it stays indexable. Motion is CSS only
-and switches off under `prefers-reduced-motion`.
+To change a slide's copy or screenshot, edit `solar-landing.tsx`; its `SLIDES` list sets the
+planets' order, names and moons. All copy is real HTML (h1/h2/p) in the static export, so it
+stays indexable. Under `prefers-reduced-motion` the camera jumps instead of gliding, nothing
+orbits, and the demo video doesn't autoplay (it gets controls instead).
 
 ## Notes
 

@@ -1,7 +1,7 @@
-import { FAQ, GITHUB, MAKER, SITE_URL, TEAM } from "./data"
+import { GITHUB, MAKER, SITE_URL, TEAM } from "./data"
 
-/** schema.org JSON-LD for search and AI answer engines. Built from the same data the page
- *  renders (FAQ, links), so the markup never claims what the visible page doesn't say. */
+/** schema.org JSON-LD for search and AI answer engines. Its feature list follows the home
+ *  page's slides, so the markup never claims what the visible page doesn't say. */
 const GRAPH = {
   "@context": "https://schema.org",
   "@graph": [
@@ -18,7 +18,7 @@ const GRAPH = {
       name: "minmux",
       url: `${SITE_URL}/`,
       description:
-        "A fast, cross-platform terminal for people who run coding agents all day: tabs, split panes and real shells, plus panels that show what the agents did — per-session status and notifications, a git Changes panel, a Files browser with preview, and an Agents board for Claude Code, Codex and OpenCode sessions.",
+        "A fast, cross-platform terminal for people who run Claude Code, Codex and OpenCode all day. Agents run in your own shell; minmux shows which one needs you, what each is doing, what it changed and the pull requests it opened, and lets you answer from your phone.",
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "Terminal emulator",
       operatingSystem: "macOS, Linux, Windows, WSL",
@@ -30,18 +30,14 @@ const GRAPH = {
       sameAs: [GITHUB],
       image: `${SITE_URL}/media/og.png`,
       featureList: [
-        "Tabs and resizable split panes with your own shell",
-        "Per-session status: running, needs input, idle",
-        "Native notifications when a background pane needs input",
-        "Changes panel: git diff for the focused pane's directory",
-        "Files panel with breadcrumb and file preview",
-        "Agents board for Claude Code, Codex and OpenCode: sessions, sub-agents, status and tokens",
-        "Agent sessions resume in the same pane when minmux reopens",
-        "Search past agent conversations and resume one in a split",
-        "See the processes each agent session runs",
-        "Pull requests dialog: review, comment, approve, follow live CI and merge, via your own gh",
-        "SSH host picker from ~/.ssh/config",
-        "Theme families in light and dark, configured in one JSON file",
+        "Run Claude Code, Codex and OpenCode, unmodified, in your own shell",
+        "Status and native notifications when an agent needs input",
+        "Agents panel: sub-agents, token counts and the processes each session runs",
+        "Search past agent sessions and resume one",
+        "Folder and file tabs that list the changed files and show their diffs",
+        "Fleet graph of repos, pull requests and the agents working on them",
+        "Review and merge pull requests through your own gh",
+        "Answer agents from your phone over Tailscale",
       ],
       author: { "@id": `${SITE_URL}/#maker` },
       contributor: { "@type": "Organization", name: TEAM.name, url: TEAM.url },
@@ -51,15 +47,6 @@ const GRAPH = {
       "@id": `${SITE_URL}/#maker`,
       name: MAKER.name,
       url: MAKER.url,
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      mainEntity: FAQ.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
     },
   ],
 }
