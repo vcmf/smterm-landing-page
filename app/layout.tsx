@@ -9,7 +9,7 @@ const OG_IMAGE = {
   url: "/media/og.png",
   width: 1200,
   height: 630,
-  alt: "The minmux landing page: a minmux window with sessions, a terminal pane and the Agents panel",
+  alt: "minmux, a terminal for running coding agents",
 }
 
 export const metadata: Metadata = {
@@ -48,15 +48,10 @@ export const viewport: Viewport = {
   themeColor: "#f2ebdf",
 }
 
-/** Applies a saved dark choice before first paint, so a dark visitor never sees a light flash. */
-const PREPAINT = `try{if(localStorage.getItem("mm-appearance")==="dark")document.documentElement.dataset.palette="minimal-dark"}catch(e){}`
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // the pre-paint script may set data-palette before hydration
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="minmux for LLMs" />
       </head>
       <body>{children}</body>

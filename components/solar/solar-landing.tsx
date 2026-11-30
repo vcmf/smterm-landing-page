@@ -99,11 +99,35 @@ export function SolarLanding() {
   const deckRef = useRef<HTMLElement>(null)
   const vidRef = useRef<HTMLVideoElement>(null)
   const [slide, setSlide] = useState(0)
+  /** Where a key press last sent the deck, so a second ↓ during the glide goes one further. */
+  const target = useRef(0)
+  const [still, setStill] = useState(false)
   const agent = useTypedAgent()
 
   const go = (i: number) => {
-    const s = deckRef.current?.children[Math.max(0, Math.min(SLIDES.length - 1, i))]
-    s?.scrollIntoView({ behavior: "smooth" })
+    target.current = Math.max(0, Math.min(SLIDES.length - 1, i))
+    deckRef.current?.children[target.current]?.scrollIntoView({
+      behavior: still ? "auto" : "smooth",
+    })
+  }
+
+  useEffect(() => setStill(matchMedia("(prefers-reduced-motion: reduce)").matches), [])
+
+  /** The planet under a point: the deck sits above the system and takes every pointer event
+   *  (so wheel and swipe scroll it anywhere), and hit-tests the planets itself. */
+  const planetAt = (x: number, y: number) => {
+    const hit = document.elementsFromPoint(x, y).find((e) => e.closest("[data-planet]"))
+    const p = hit?.closest("[data-planet]")?.getAttribute("data-planet")
+    return p == null ? -1 : Number(p)
+  }
+  const onDeckClick = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest(".ss-tx")) return
+    const i = planetAt(e.clientX, e.clientY)
+    if (i >= 0) go(i)
+  }
+  const onDeckMove = (e: React.MouseEvent<HTMLElement>) => {
+    const over = !(e.target as HTMLElement).closest(".ss-tx") && planetAt(e.clientX, e.clientY) >= 0
+    e.currentTarget.style.cursor = over ? "pointer" : ""
   }
 
   // the system, and which slide is on screen
@@ -111,7 +135,7 @@ export function SolarLanding() {
     const svg = svgRef.current
     const deck = deckRef.current
     if (!svg || !deck) return
-    const sys = mountSystem(svg, SLIDES, "/media/icon.png", go)
+    const sys = mountSystem(svg, SLIDES, "/media/icon.png")
     const sections = [...deck.children]
     const io = new IntersectionObserver(
       (es) => {
@@ -120,9 +144,11 @@ export function SolarLanding() {
             const i = sections.indexOf(e.target)
             sys.setSlide(i)
             setSlide(i)
+            target.current = i
           }
       },
-      { root: deck, threshold: 0.6 },
+      // the slide crossing the middle of the screen is the current one, however tall it is
+      { root: deck, rootMargin: "-50% 0px -50% 0px", threshold: 0 },
     )
     sections.forEach((s) => io.observe(s))
     return () => {
@@ -135,27 +161,33 @@ export function SolarLanding() {
   useEffect(() => {
     const v = vidRef.current
     if (!v) return
-    if (SLIDES[slide].id === "demo") v.play().catch(() => {})
+    if (SLIDES[slide].id === "demo" && !still) v.play().catch(() => {})
     else v.pause()
-  }, [slide])
+  }, [slide, still])
 
   // arrows, page keys and space step through the slides
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement | null
       if (t?.closest("input, textarea, video")) return
       // space still presses a focused button or link
       if (e.key === " " && t?.closest("button, a")) return
-      const step = (
-        { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 } as Record<string, number>
-      )[e.key]
+      const step =
+        e.key === " "
+          ? e.shiftKey
+            ? -1
+            : 1
+          : ({ ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 } as Record<string, number>)[
+              e.key
+            ]
       if (!step) return
       e.preventDefault()
-      go(slide + step)
+      go(target.current + step)
     }
     addEventListener("keydown", onKey)
     return () => removeEventListener("keydown", onKey)
-  }, [slide])
+  })
 
   return (
     <div className="ss">
@@ -182,12 +214,14 @@ export function SolarLanding() {
               opacity={0.45}
             />
             <circle r={4} fill="#6b4a2b" />
-            <circle r={1.8} fill="#d08c1c">
-              <animateMotion
-                dur="3.2s"
-                repeatCount="indefinite"
-                path="M8.5 0A8.5 3.6 0 1 1 -8.5 0A8.5 3.6 0 1 1 8.5 0"
-              />
+            <circle r={1.8} fill="#d08c1c" cx={still ? 8.5 : 0}>
+              {!still && (
+                <animateMotion
+                  dur="3.2s"
+                  repeatCount="indefinite"
+                  path="M8.5 0A8.5 3.6 0 1 1 -8.5 0A8.5 3.6 0 1 1 8.5 0"
+                />
+              )}
             </circle>
           </svg>
           star on github
@@ -197,7 +231,7 @@ export function SolarLanding() {
         scroll, press ↓, or click a planet
       </div>
 
-      <main className="ss-deck" ref={deckRef}>
+      <main className="ss-deck" ref={deckRef} onClick={onDeckClick} onMouseMove={onDeckMove}>
         <section id="top" className="ss-slide">
           <div className="ss-tx">
             <Kicker>a terminal for agentic coding</Kicker>
@@ -224,6 +258,7 @@ export function SolarLanding() {
                 muted
                 loop
                 playsInline
+                controls={still}
                 preload="metadata"
                 poster="/media/minmux-loop-poster.jpg"
                 aria-label="minmux running: an agent needs input, the agents panel, a diff and the Fleet graph"
@@ -336,6 +371,7 @@ export function SolarLanding() {
             <div className="ss-foot">
               <span>minmux · MIT</span>
               <a href={GITHUB}>github</a>
+              <a href={DOCS}>docs</a>
               <a href="/changelog">changelog</a>
               <span>
                 made by <a href={MAKER.url}>{MAKER.name}</a>

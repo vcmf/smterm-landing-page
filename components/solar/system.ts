@@ -99,12 +99,8 @@ export interface SystemSlide {
   beam?: boolean
 }
 
-export function mountSystem(
-  svg: SVGSVGElement,
-  slides: SystemSlide[],
-  iconSrc: string,
-  onPick: (i: number) => void,
-) {
+/** Planets carry `data-planet` (their slide index) so the deck can hit-test a click on them. */
+export function mountSystem(svg: SVGSVGElement, slides: SystemSlide[], iconSrc: string) {
   svg.textContent = ""
   const defs = el("defs", {}, svg)
   // only the neighbourhood of the current planet shows; the rest fades into the paper
@@ -150,8 +146,7 @@ export function mountSystem(
         gOrb,
       )
     }
-    const g = el("g", { class: "ss-nav", role: "link", "aria-label": `Go to ${s.name}` }, gBody)
-    g.addEventListener("click", () => onPick(i))
+    const g = el("g", { class: "ss-nav", "data-planet": i }, gBody)
     const p: Planet = { i, x, y, r: i === 0 ? 54 : 30, g, moons: [], disc: null!, lab: null! }
     if (i === 0) {
       p.halo = el("circle", { r: 90, fill: "rgba(181,133,58,.12)" }, g)
@@ -277,11 +272,18 @@ export function mountSystem(
   let H = 0
   let mobile = false
   let slide = 0
+  let raf = 0
+  // with reduced motion nothing orbits, so a frame is drawn only when something changed
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+  const kick = () => {
+    if (!raf) raf = requestAnimationFrame(frame)
+  }
   const resize = () => {
     W = svg.clientWidth
     H = svg.clientHeight
-    mobile = W < 760
+    mobile = W <= 760
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`)
+    kick()
   }
   resize()
   addEventListener("resize", resize)
@@ -296,7 +298,6 @@ export function mountSystem(
     const b = P[Math.min(P.length - 1, i + 1)]
     return 90 - (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
   }
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
   const cur = P.map((_, i) => (i === 0 ? 1 : 0))
   let cx = 0
   let cy = 0
@@ -304,9 +305,9 @@ export function mountSystem(
   let rot = turn(0)
   let T = 0
   let last = performance.now()
-  let raf = 0
 
-  const frame = (now: number) => {
+  function frame(now: number) {
+    raf = 0
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     if (!reduce) T += dt
@@ -376,13 +377,13 @@ export function mountSystem(
       beam.style.opacity = String(cur[beamAt])
       beam.setAttribute("stroke-dashoffset", String(-T * 30))
     }
-    raf = requestAnimationFrame(frame)
+    if (!reduce) kick()
   }
-  raf = requestAnimationFrame(frame)
 
   return {
     setSlide(i: number) {
       slide = Math.max(0, Math.min(P.length - 1, i))
+      kick()
     },
     destroy() {
       cancelAnimationFrame(raf)

@@ -55,8 +55,6 @@
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  /* clicks fall through to the planets except on the text itself */
-  pointer-events: none;
 }
 .ss-deck::-webkit-scrollbar {
   display: none;
@@ -70,7 +68,6 @@
   padding: max(72px, 9vh) max(8vw, 16px) max(28px, 4vh);
 }
 .ss-tx {
-  pointer-events: auto;
   width: min(900px, 58vw);
   text-align: center;
   display: flex;
@@ -279,6 +276,16 @@
 .ss button:focus-visible {
   outline: 2px solid var(--ss-walnut);
   outline-offset: 2px;
+}
+/* a short or landscape screen: slides grow to fit and the deck scrolls freely */
+@media (max-height: 560px) {
+  .ss-deck {
+    scroll-snap-type: none;
+  }
+  .ss-slide {
+    height: auto;
+    min-height: 100svh;
+  }
 }
 @media (max-width: 1200px) {
   .ss-prin {
